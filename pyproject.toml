@@ -1,0 +1,12 @@
+[project]
+name = "fashionforge-ai"
+version = "1.0.0"
+description = "FashionForge AI — fashion design studio (FastAPI + SQLite/Supabase Postgres)"
+requires-python = ">=3.12"
+
+[tool.vercel]
+entrypoint = "main:app"
+
+[tool.vercel.fastapi.static]
+# Serve static assets through the FastAPI StaticFiles mount so /static/* always resolves.
+cdn = false

@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>FashionForge AI — Atelier Design Studio</title>
+  <meta name="description" content="FashionForge AI — AI fashion concepts, 2D vector technical flats, 2D patterns, 3D garment visualization, moodboards, fabrics and tech packs." />
+  <link rel="stylesheet" href="static/css/studio.css" />
+</head>
+<body>
+  <div class="ff-app">
+    <aside class="ff-sidebar" aria-label="Studio navigation">
+      <div class="ff-brand">
+        <div class="ff-brand-mark"><span>◆</span><span>Sentinel Atelier</span></div>
+        <h1 class="ff-brand-title">FASHIONFORGE</h1>
+        <div class="ff-brand-sub">AI Fashion Design Studio</div>
+      </div>
+      <nav id="ff-nav">
+        <button class="ff-nav active" data-view="dashboard" title="Atelier Overview"><span class="ff-nav-ico">▦</span><span class="ff-nav-label">Overview</span></button>
+        <button class="ff-nav" data-view="generator" title="AI Fashion Studio"><span class="ff-nav-ico">✦</span><span class="ff-nav-label">AI Fashion Studio</span></button>
+        <button class="ff-nav" data-view="vector" title="2D Vector Studio"><span class="ff-nav-ico">✎</span><span class="ff-nav-label">2D Vector Studio</span></button>
+        <button class="ff-nav" data-view="pattern3d" title="Pattern & 3D Studio"><span class="ff-nav-ico">◈</span><span class="ff-nav-label">Pattern &amp; 3D</span></button>
+        <button class="ff-nav" data-view="moodboard" title="Moodboard & Styling"><span class="ff-nav-ico">▤</span><span class="ff-nav-label">Moodboard &amp; Style</span></button>
+        <button class="ff-nav" data-view="collections" title="Collections & Designs"><span class="ff-nav-ico">▣</span><span class="ff-nav-label">Collections</span></button>
+        <button class="ff-nav" data-view="fabrics" title="Fabric Intelligence"><span class="ff-nav-ico">❖</span><span class="ff-nav-label">Fabric Library</span></button>
+        <button class="ff-nav" data-view="techpack" title="Technical Docs & Exports"><span class="ff-nav-ico">▥</span><span class="ff-nav-label">Tech Packs</span></button>
+        <button class="ff-nav" data-view="projects" title="Projects"><span class="ff-nav-ico">◫</span><span class="ff-nav-label">Projects</span></button>
+        <button class="ff-nav" data-view="quality" title="Modules & Quality"><span class="ff-nav-ico">✓</span><span class="ff-nav-label">Modules &amp; Quality</span></button>
+      </nav>
+      <div class="ff-sidebar-project">
+        <label for="ff-project-select">Active Project</label>
+        <select id="ff-project-select" aria-label="Active project"></select>
+        <button id="ff-new-project" class="ff-btn ghost sm">+ New Project</button>
+      </div>
+    </aside>
+
+    <div class="ff-main-col">
+      <header class="ff-topbar">
+        <div class="ff-topbar-title-wrap">
+          <h2 id="ff-view-title">Atelier Overview</h2>
+          <span id="ff-active-design">No active design selected</span>
+        </div>
+        <div class="ff-topbar-controls">
+          <span id="ff-engine-badge" class="ff-badge info">Engine: local</span>
+          <input id="ff-global-search" class="ff-input" type="search" placeholder="Search designs, fabrics..." aria-label="Global search" />
+          <button id="ff-toggle-inspector" class="ff-btn ghost sm" title="Toggle inspector panel">Inspector</button>
+          <button id="ff-save-current" class="ff-btn ghost sm" title="Save current work">Save</button>
+          <button id="ff-toggle-assistant" class="ff-btn primary sm">AI Assistant</button>
+        </div>
+      </header>
+
+      <main id="ff-workspaces">
+        <section class="ff-workspace active" id="ws-dashboard" data-view="dashboard"><div id="dashboard-root"></div></section>
+        <section class="ff-workspace" id="ws-generator" data-view="generator"><div id="generator-root"></div></section>
+        <section class="ff-workspace" id="ws-vector" data-view="vector"><div id="vector-root"></div></section>
+        <section class="ff-workspace" id="ws-pattern3d" data-view="pattern3d">
+          <div id="pattern3d-hint" class="ff-notice-bar">
+            <strong>Linked 2D Pattern ↔ 3D Studio:</strong> draft or edit 2D pattern measurements on the left — the 3D mannequin garment updates live. 3D shows real parametric mesh geometry and material shading (geometric drape preview, not physics-force cloth simulation).
+          </div>
+          <div class="pattern3d-layout"><div id="pattern-studio-mount"></div><div id="studio3d-mount"></div></div>
+        </section>
+        <section class="ff-workspace" id="ws-moodboard" data-view="moodboard"><div id="moodboard-root"></div></section>
+        <section class="ff-workspace" id="ws-collections" data-view="collections"><div id="collections-root"></div></section>
+        <section class="ff-workspace" id="ws-fabrics" data-view="fabrics"><div id="fabrics-root"></div></section>
+        <section class="ff-workspace" id="ws-techpack" data-view="techpack"><div id="techpack-root"></div></section>
+        <section class="ff-workspace" id="ws-projects" data-view="projects"><div id="projects-root"></div></section>
+        <section class="ff-workspace" id="ws-quality" data-view="quality"><div id="quality-root"></div></section>
+      </main>
+    </div>
+
+    <aside id="ff-inspector" aria-label="Properties inspector"><div id="ff-inspector-content"></div></aside>
+  </div>
+
+  <aside id="ff-assistant-drawer" aria-label="AI Fashion Assistant">
+    <div class="ff-asst-head">
+      <div>
+        <h3>AI Fashion Assistant</h3>
+        <span id="ff-assistant-engine" class="ff-badge info">Ready</span>
+      </div>
+      <button id="ff-assistant-close" class="ff-btn ghost sm" aria-label="Close assistant">✕</button>
+    </div>
+    <div id="ff-assistant-messages"></div>
+    <div id="ff-assistant-chips"></div>
+    <div class="ff-asst-input-row">
+      <textarea id="ff-assistant-input" class="ff-textarea" rows="2" placeholder="Ask about fabric, fit, styling, construction, tech packs..." aria-label="Message the AI Fashion Assistant"></textarea>
+      <button id="ff-assistant-send" class="ff-btn primary">Send</button>
+    </div>
+  </aside>
+
+  <div id="ff-modal-root" class="ff-modal-root hidden">
+    <div id="ff-modal-backdrop"></div>
+    <div id="ff-modal-box" role="dialog" aria-modal="true">
+      <div class="ff-modal-head"><h3 id="ff-modal-title"></h3><button id="ff-modal-close" class="ff-btn ghost sm">Close</button></div>
+      <div id="ff-modal-body"></div>
+    </div>
+  </div>
+
+  <div id="ff-toast-root" aria-live="polite"></div>
+
+  <script src="static/js/api.js"></script>
+  <script src="static/js/state.js"></script>
+  <script src="static/js/vector-studio.js"></script>
+  <script src="static/js/pattern-studio.js"></script>
+  <script src="static/js/three-lite.js"></script>
+  <script src="static/js/studio3d.js"></script>
+  <script src="static/js/moodboard.js"></script>
+  <script src="static/js/generator.js"></script>
+  <script src="static/js/collections.js"></script>
+  <script src="static/js/fabrics.js"></script>
+  <script src="static/js/techpack.js"></script>
+  <script src="static/js/assistant.js"></script>
+  <script src="static/js/app.js"></script>
+</body>
+</html>
