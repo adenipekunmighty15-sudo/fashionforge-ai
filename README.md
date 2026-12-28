@@ -1,5 +1,11 @@
 # FashionForge AI
 
+[![Live App on Vercel](https://img.shields.io/badge/Live%20App-fashionforge--ai.vercel.app-000000?logo=vercel)](https://fashionforge-ai.vercel.app)
+
+- **🌐 Live App:** https://fashionforge-ai.vercel.app
+- **📚 API Docs (Swagger):** https://fashionforge-ai.vercel.app/api/docs
+- **💚 Live Health (Supabase Postgres):** https://fashionforge-ai.vercel.app/api/health
+
 FashionForge AI is a fashion design and atelier studio built with **FastAPI + vanilla JS/SVG/3D**. It runs **locally on SQLite** out of the box (offline-first) and can run in the cloud on **Vercel** backed by **Supabase PostgreSQL**.
 
 ## Features
