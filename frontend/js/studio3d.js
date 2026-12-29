@@ -814,24 +814,24 @@
 
     // Controls
     var controls = h('div', 'ff-card s3d-grid');
-    controls.appendChild(field('Lighting', '<select class="ff-select" data-s3d="lighting">' +
-      '<option value="studio">Studio</option><option value="warm">Warm atelier</option><option value="dramatic">Dramatic</option></select>'));
-    controls.appendChild(field('Mannequin', '<select class="ff-select" data-s3d="mannequinMode">' +
-      '<option value="dressform">Dress form (atelier)</option><option value="full">Full mannequin</option>' +
-      '<option value="ghost">Ghost mannequin</option><option value="hidden">Hidden</option></select>'));
-    controls.appendChild(field('Fabric', '<select class="ff-select" data-s3d="fabric"><option value="">Loading fabrics…</option></select>'));
-    controls.appendChild(field('Pattern', '<select class="ff-select" data-s3d="pattern">' +
-      '<option value="solid">Solid</option><option value="stripe">Stripe</option><option value="plaid">Plaid</option>' +
-      '<option value="dot">Dot</option><option value="geometric">Geometric</option></select>'));
-    controls.appendChild(field('Colors',
-      '<div class="ff-row" style="gap:8px">' +
-      '<label class="s3d-color">Main<input type="color" data-s3d="color0" value="#b86b5e"></label>' +
-      '<label class="s3d-color">2nd<input type="color" data-s3d="color1" value="#3b2f2a"></label>' +
-      '<label class="s3d-color">Accent<input type="color" data-s3d="color2" value="#d8b67a"></label></div>'));
-    var explodeField = field('Component explode', '<div class="ff-slider-row">' +
-      '<input type="range" min="0" max="100" step="1" value="0" data-s3d="explode">' +
-      '<span class="ff-small s3d-explode-val">0%</span></div>');
-    controls.appendChild(explodeField);
+    controls.innerHTML =
+      field('Lighting', '<select class="ff-select" data-s3d="lighting">' +
+        '<option value="studio">Studio</option><option value="warm">Warm atelier</option><option value="dramatic">Dramatic</option></select>') +
+      field('Mannequin', '<select class="ff-select" data-s3d="mannequinMode">' +
+        '<option value="dressform">Dress form (atelier)</option><option value="full">Full mannequin</option>' +
+        '<option value="ghost">Ghost mannequin</option><option value="hidden">Hidden</option></select>') +
+      field('Fabric', '<select class="ff-select" data-s3d="fabric"><option value="">Loading fabrics…</option></select>') +
+      field('Pattern', '<select class="ff-select" data-s3d="pattern">' +
+        '<option value="solid">Solid</option><option value="stripe">Stripe</option><option value="plaid">Plaid</option>' +
+        '<option value="dot">Dot</option><option value="geometric">Geometric</option></select>') +
+      field('Colors',
+        '<div class="ff-row" style="gap:8px">' +
+        '<label class="s3d-color">Main<input type="color" data-s3d="color0" value="#b86b5e"></label>' +
+        '<label class="s3d-color">2nd<input type="color" data-s3d="color1" value="#3b2f2a"></label>' +
+        '<label class="s3d-color">Accent<input type="color" data-s3d="color2" value="#d8b67a"></label></div>') +
+      field('Component explode', '<div class="ff-slider-row">' +
+        '<input type="range" min="0" max="100" step="1" value="0" data-s3d="explode">' +
+        '<span class="ff-small s3d-explode-val">0%</span></div>');
     wrap.appendChild(controls);
 
     var optsCard = h('div', 'ff-card');

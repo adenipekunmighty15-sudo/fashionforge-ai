@@ -155,21 +155,22 @@
 
     var card = h('div', 'ff-card');
     card.appendChild(h('div', 'ps-control-grid'));
-    var controls = q('.ps-control-grid');
-    controls.appendChild(ctl('Pattern block', '<select class="ff-select" data-ps="block"></select>'));
-    controls.appendChild(ctl('Silhouette', '<select class="ff-select" data-ps="silhouette">' +
-      SILHOUETTES.map(function (s) { return '<option value="' + esc(s) + '">' + esc(s) + '</option>'; }).join('') + '</select>'));
-    controls.appendChild(ctl('Neckline', '<select class="ff-select" data-ps="neckline">' +
-      NECKLINES.map(function (s) { return '<option value="' + esc(s) + '">' + esc(s) + '</option>'; }).join('') + '</select>'));
-    controls.appendChild(ctl('Ease profile', '<select class="ff-select" data-ps="easeProfile">' +
-      ['fitted', 'standard', 'relaxed', 'oversized'].map(function (s) {
-        return '<option value="' + s + '">' + s + '</option>';
-      }).join('') + '</select>'));
-    controls.appendChild(ctl('Sleeve length', '<div class="ff-slider-row"><input type="range" min="0" max="1.2" step="0.05" value="1" data-ps="sleeveFactor">' +
-      '<span class="ff-small ps-sleeve-label">long (1.00)</span></div>'));
-    controls.appendChild(ctl('Length factor', '<div class="ff-slider-row"><input type="range" min="0.5" max="1.4" step="0.05" value="1" data-ps="lengthFactor">' +
-      '<span class="ff-small ps-length-label">1.00</span></div>'));
-    controls.appendChild(ctl('Seam allowance (mm)', '<input type="number" class="ff-input" min="0" max="40" step="1" value="10" data-ps="seamAllowanceMm">'));
+    var controls = card.querySelector('.ps-control-grid');
+    controls.innerHTML =
+      ctl('Pattern block', '<select class="ff-select" data-ps="block"></select>') +
+      ctl('Silhouette', '<select class="ff-select" data-ps="silhouette">' +
+        SILHOUETTES.map(function (s) { return '<option value="' + esc(s) + '">' + esc(s) + '</option>'; }).join('') + '</select>') +
+      ctl('Neckline', '<select class="ff-select" data-ps="neckline">' +
+        NECKLINES.map(function (s) { return '<option value="' + esc(s) + '">' + esc(s) + '</option>'; }).join('') + '</select>') +
+      ctl('Ease profile', '<select class="ff-select" data-ps="easeProfile">' +
+        ['fitted', 'standard', 'relaxed', 'oversized'].map(function (s) {
+          return '<option value="' + s + '">' + s + '</option>';
+        }).join('') + '</select>') +
+      ctl('Sleeve length', '<div class="ff-slider-row"><input type="range" min="0" max="1.2" step="0.05" value="1" data-ps="sleeveFactor">' +
+        '<span class="ff-small ps-sleeve-label">long (1.00)</span></div>') +
+      ctl('Length factor', '<div class="ff-slider-row"><input type="range" min="0.5" max="1.4" step="0.05" value="1" data-ps="lengthFactor">' +
+        '<span class="ff-small ps-length-label">1.00</span></div>') +
+      ctl('Seam allowance (mm)', '<input type="number" class="ff-input" min="0" max="40" step="1" value="10" data-ps="seamAllowanceMm">');
 
     card.appendChild(h('div', 'ff-row', '<span class="ff-small ff-muted">Size presets:</span><span class="ps-sizes"></span>'));
     card.appendChild(h('div', 'ps-toggle-grid',
