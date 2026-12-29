@@ -551,7 +551,7 @@
         '<div><h2 class="ff-h2" style="margin:0">Projects & Client Briefs</h2><div class="ff-muted ff-small">Organize seasonal capsules and design lines. Designs keep their work when a project is deleted.</div></div>' +
         '<button class="ff-btn primary" id="pj-new-btn">+ New Project</button>' +
       '</div>' +
-      '<div class="ff-card mb-16"><table class="ff-table"><thead><tr><th>Name</th><th>Season</th><th>Brand line</th><th>Designs</th><th>Updated</th><th style="width:240px">Actions</th></tr></thead><tbody>' +
+      '<div class="ff-card mb-16 ff-scroll"><table class="ff-table"><thead><tr><th>Name</th><th>Season</th><th>Brand line</th><th>Designs</th><th>Updated</th><th style="width:240px">Actions</th></tr></thead><tbody>' +
         (list.length ? list.map(function (p) {
           return '<tr>' +
             '<td><strong>' + esc(p.name) + '</strong><div class="ff-muted ff-small">' + esc(p.description || '') + '</div></td>' +
@@ -739,10 +739,10 @@
 
     function record(name, ok, detail, ms) {
       results.push({ name: name, ok: !!ok, detail: detail || '', ms: Math.round(ms) });
-      box.innerHTML = '<table class="ff-table"><thead><tr><th>Check</th><th>Result</th><th>Measured detail</th><th>Time</th></tr></thead><tbody>' +
+      box.innerHTML = '<div class="ff-scroll"><table class="ff-table"><thead><tr><th>Check</th><th>Result</th><th>Measured detail</th><th>Time</th></tr></thead><tbody>' +
         results.map(function (r) {
           return '<tr><td>' + esc(r.name) + '</td><td><span class="ff-badge ' + (r.ok ? 'ok' : 'err') + '">' + (r.ok ? 'PASS' : 'FAIL') + '</span></td><td class="ff-small">' + esc(r.detail) + '</td><td class="ff-mono">' + r.ms + ' ms</td></tr>';
-        }).join('') + '</tbody></table>';
+        }).join('') + '</tbody></table></div>';
     }
 
     function timed(fn) {

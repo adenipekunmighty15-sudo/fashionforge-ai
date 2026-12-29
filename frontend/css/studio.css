@@ -101,7 +101,7 @@ a:hover { text-decoration: underline; }
 .ff-grid-2 { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 14px; }
 .ff-grid-3 { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 12px; }
 .ff-stack { display: flex; flex-direction: column; gap: 10px; }
-.ff-scroll { overflow: auto; }
+.ff-scroll { overflow: auto; max-width: 100%; }
 .ff-spacer { flex: 1; }
 .mb-8 { margin-bottom: 8px; } .mb-12 { margin-bottom: 12px; } .mb-16 { margin-bottom: 16px; }
 .mt-8 { margin-top: 8px; } .mt-12 { margin-top: 12px; } .mt-16 { margin-top: 16px; }
