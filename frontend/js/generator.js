@@ -544,8 +544,8 @@
       if (saved && saved.length) state.concepts = saved;
 
       state.root.innerHTML =
-        '<div class="ff-split" style="grid-template-columns:minmax(300px,390px) 1fr;align-items:start">' +
-          '<div class="ff-card" style="position:sticky;top:74px">' +
+        '<div class="ff-split ff-generator-split">' +
+          '<div class="ff-card ff-generator-controls">' +
             '<div class="ff-eyebrow">AI Design Generator</div><h2 class="ff-h2">Fashion Studio</h2>' +
             '<p class="ff-small ff-muted">Turn text ideas and reference photos into original technical flats, colorways, fabrics and full outfit concepts.</p>' +
             '<div class="ff-field"><label class="ff-label" for="gen-prompt">Creative brief / prompt</label>' +

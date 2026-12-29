@@ -60,7 +60,7 @@
         url = resolveUrl(path, bodyOrQuery);
       } else {
         url = resolveUrl(path);
-        if (body !== undefined || method === 'POST' || method === 'PUT') {
+        if (bodyOrQuery !== undefined || method === 'POST' || method === 'PUT') {
           opts.headers['Content-Type'] = 'application/json';
           opts.body = JSON.stringify(bodyOrQuery === undefined ? {} : bodyOrQuery);
         }
