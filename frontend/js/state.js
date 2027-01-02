@@ -14,6 +14,7 @@
     collections: 'Collections & Designs',
     fabrics: 'Fabric Intelligence Library',
     techpack: 'Technical Documentation & Tech Packs',
+    marketplace: 'Sell & Launch',
     projects: 'Projects & Client Briefs',
     quality: 'Platform Modules & Quality Checks'
   };

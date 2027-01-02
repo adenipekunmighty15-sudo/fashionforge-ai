@@ -15,17 +15,21 @@
     collections: 'Collections & Designs',
     fabrics: 'Fabric Intelligence Library',
     techpack: 'Technical Documentation & Tech Packs',
+    marketplace: 'Sell & Launch',
     projects: 'Projects & Client Briefs',
     quality: 'Platform Modules & Quality Checks'
   };
   var PIPELINE = [
-    { label: '01 · Idea', sub: 'Prompt & references', view: 'generator' },
-    { label: '02 · AI Concept', sub: 'Spec, colorways & flats', view: 'generator' },
-    { label: '03 · Moodboard', sub: 'Collage & styling', view: 'moodboard' },
-    { label: '04 · 2D Drawing', sub: 'Vector technical flats', view: 'vector' },
-    { label: '05 · Pattern Dev', sub: 'Parametric 2D blocks', view: 'pattern3d' },
-    { label: '06 · 3D Preview', sub: 'Live mesh & materials', view: 'pattern3d' },
-    { label: '07 · Collection', sub: 'Lineup, tech packs & PDF', view: 'collections' }
+    { label: '01 · Concept', sub: 'Brief & original direction', view: 'generator' },
+    { label: '02 · Moodboard', sub: 'References & color story', view: 'moodboard' },
+    { label: '03 · Technical flat', sub: 'Front, back & detail', view: 'vector' },
+    { label: '04 · Materials', sub: 'Fabric & trim research', view: 'fabrics' },
+    { label: '05 · Pattern', sub: 'Measurements & pattern draft', view: 'pattern3d' },
+    { label: '06 · 3D fitting', sub: 'Shape and proportion review', view: 'pattern3d' },
+    { label: '07 · Tech pack', sub: 'Specs, BOM & construction', view: 'techpack' },
+    { label: '08 · Sample', sub: 'Toile, fit notes & revisions', view: 'techpack' },
+    { label: '09 · Collection', sub: 'Lineup & assortment', view: 'collections' },
+    { label: '10 · Sell', sub: 'Prepare marketplace listings', view: 'marketplace' }
   ];
 
   var shell = {
@@ -41,27 +45,16 @@
   function esc(v) { return FF.esc(v == null ? '' : v); }
   function toast(msg, type) { FF.toast(msg, type || 'info'); }
 
-  function injectShellCss() {
-    if (document.getElementById('ff-shell-css')) return;
-    var st = document.createElement('style');
-    st.id = 'ff-shell-css';
-    st.textContent = [
-      '.ff-pipeline { display:grid; grid-template-columns:repeat(auto-fit,minmax(138px,1fr)); gap:8px; margin:12px 0 16px; }',
-      '.ff-pipe-step { background:#fffdf9; border:1px solid var(--border); border-top:3px solid var(--accent); border-radius:8px; padding:9px 10px; cursor:pointer; transition:transform .12s, box-shadow .12s; text-align:left; }',
-      '.ff-pipe-step:hover { transform:translateY(-2px); box-shadow:0 6px 16px rgba(30,28,26,.09); border-top-color:var(--gold); }',
-      '.ff-pipe-step strong { display:block; font-size:12px; color:var(--ink); }',
-      '.ff-pipe-step span { display:block; font-size:10.5px; color:var(--muted); margin-top:2px; }',
-      '.ff-hero { background:linear-gradient(120deg,#1e1b18 0%,#2d2521 55%,#4c1f29 100%); color:#f6f1e8; border-radius:12px; padding:22px 24px; margin-bottom:16px; position:relative; overflow:hidden; }',
-      '.ff-hero .ff-eyebrow { color:#e5b98a; }',
-      '.ff-hero h2 { font-family:var(--serif); font-size:27px; margin:2px 0 8px; font-weight:600; color:#fffaf2; }',
-      '.ff-hero p { margin:0 0 14px; color:#ddd3c6; max-width:780px; font-size:13px; line-height:1.5; }',
-      '.ff-mini-previews { display:grid; grid-template-columns:repeat(4,1fr); gap:4px; height:112px; margin:8px 0; }',
-      '.ff-mini-previews > div { background:#faf8f3; border:1px solid var(--border-soft); border-radius:5px; overflow:hidden; display:flex; align-items:center; justify-content:center; }',
-      '.ff-mini-previews svg { width:100%; height:100%; }',
-      '.ff-insp-color-row { display:flex; gap:6px; margin:6px 0 8px; }',
-      '.ff-insp-color-row input[type=color] { flex:1; height:30px; padding:0; border:1px solid var(--border); border-radius:5px; background:none; cursor:pointer; }'
-    ].join('\n');
-    document.head.appendChild(st);
+  function setMobileNavigation(open) {
+    var sidebar = document.getElementById('ff-sidebar');
+    var backdrop = document.getElementById('ff-sidebar-backdrop');
+    var toggle = document.getElementById('ff-mobile-nav-toggle');
+    if (!sidebar || !backdrop || !toggle) return;
+    sidebar.classList.toggle('open', open);
+    backdrop.hidden = !open;
+    toggle.setAttribute('aria-expanded', String(open));
+    toggle.setAttribute('aria-label', open ? 'Close navigation' : 'Open navigation');
+    document.body.classList.toggle('ff-nav-open', open);
   }
 
   /* ---------------- Navigation, active design & topbar ---------------- */
@@ -77,18 +70,34 @@
     if (nav) {
       nav.addEventListener('click', function (e) {
         var b = e.target.closest ? e.target.closest('.ff-nav[data-view]') : null;
-        if (b) FF.state.setView(b.getAttribute('data-view'));
+        if (b) {
+          FF.state.setView(b.getAttribute('data-view'));
+          setMobileNavigation(false);
+        }
       });
     }
+    var navToggle = document.getElementById('ff-mobile-nav-toggle');
+    if (navToggle) navToggle.onclick = function () {
+      setMobileNavigation(navToggle.getAttribute('aria-expanded') !== 'true');
+    };
+    var navBackdrop = document.getElementById('ff-sidebar-backdrop');
+    if (navBackdrop) navBackdrop.onclick = function () { setMobileNavigation(false); };
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape') setMobileNavigation(false);
+    });
+    window.addEventListener('resize', function () {
+      if (window.innerWidth > 980) setMobileNavigation(false);
+    });
     var toggleInsp = document.getElementById('ff-toggle-inspector');
     if (toggleInsp) toggleInsp.onclick = function () {
       shell.inspectorOpen = !shell.inspectorOpen;
       var insp = document.getElementById('ff-inspector');
       var app = document.querySelector('.ff-app');
-      if (insp) insp.style.display = shell.inspectorOpen ? '' : 'none';
-      if (app && shell.inspectorOpen) app.style.gridTemplateColumns = '';
-      else if (app) app.style.gridTemplateColumns = '236px minmax(0,1fr)';
-      if (!shell.inspectorOpen && window.innerWidth < 900 && app) app.style.gridTemplateColumns = '';
+      if (insp && window.innerWidth <= 1280) {
+        insp.classList.toggle('open', shell.inspectorOpen);
+      } else if (app) {
+        app.classList.toggle('inspector-collapsed', !shell.inspectorOpen);
+      }
     };
 
     var saveBtn = document.getElementById('ff-save-current');
@@ -126,6 +135,7 @@
         if (pid) openProjectDetail(pid);
       });
       if (v === 'quality') loadQuality();
+      if (v === 'marketplace' && FF.MarketplaceView) FF.MarketplaceView.reload();
       if (v === 'collections' && FF.CollectionsView && FF.CollectionsView.reload) {
         FF.CollectionsView.reload();
       }
@@ -431,80 +441,108 @@
     var designs = d.recent_designs || [];
     var cols = d.collections || [];
     var mbs = d.recent_moodboards || [];
-    var byCat = d.by_category || [];
-
-    var kpis = [
-      ['Designs', c.designs != null ? c.designs : '—'],
-      ['Collections', c.collections != null ? c.collections : '—'],
-      ['Projects', c.projects != null ? c.projects : '—'],
-      ['Moodboards', c.moodboards != null ? c.moodboards : '—'],
-      ['Fabrics (ref)', c.fabrics != null ? c.fabrics : '—']
-    ];
+    var featured = designs[0] || null;
+    var activeProjectId = FF.state.get('activeProjectId');
+    var activeProject = shell.projects.filter(function (p) { return p.id === activeProjectId; })[0];
+    var season = (activeProject && activeProject.season) || (featured && featured.season) || 'THE ATELIER';
+    var projectLabel = activeProject ? activeProject.name : (shell.projects.length ? 'All projects' : 'Independent studio');
+    var projectNote = activeProject ? (activeProject.brand_line || 'Current project brief') :
+      (shell.projects.length ? 'Switch projects from the studio navigation' : 'Ideas, sketches & construction');
+    var featureSvg = featured && featured.illustrations && featured.illustrations.front;
+    var palette = featured && featured.color_palette || [];
 
     root.innerHTML =
-      '<div class="ff-hero">' +
-        '<div class="ff-eyebrow">Sentinel Local-First Fashion Platform</div>' +
-        '<h2>FASHIONFORGE AI — Atelier Design Studio</h2>' +
-        '<p>' + esc(d.starter_note || 'From initial concept to pattern development, live parametric 3D preview and production planning tech packs — all local, with vector flats and honest engineering references.') + '</p>' +
-        '<div class="ff-toolbar">' +
-          '<button class="ff-btn primary" id="dash-go-gen">✦ Start AI Concept</button>' +
-          '<button class="ff-btn gold" id="dash-go-vec">✎ 2D Vector Studio</button>' +
-          '<button class="ff-btn ghost" id="dash-go-p3d">◈ Pattern & 3D</button>' +
-          '<button class="ff-btn ghost" id="dash-go-mb">▤ Moodboard</button>' +
-          '<button class="ff-btn ghost" id="dash-go-tech">▥ Tech Packs</button>' +
+      '<section class="ff-dashboard-intro">' +
+        '<div class="ff-dashboard-intro-copy">' +
+          '<div class="ff-eyebrow">THE DESIGN ROOM <span>/</span> ' + esc(season) + '</div>' +
+          '<h2>Make room for<br><em>the next idea.</em></h2>' +
+          '<p>A working studio for shaping a garment, testing its details and preparing it for production.</p>' +
+          '<div class="ff-dashboard-actions">' +
+            '<button class="ff-btn primary" id="dash-go-gen">Start a concept <span aria-hidden="true">↗</span></button>' +
+            '<button class="ff-btn ghost" id="dash-go-projects">Open project brief</button>' +
+          '</div>' +
         '</div>' +
-      '</div>' +
-      '<div class="ff-kpis">' + kpis.map(function (k) { return '<div class="ff-kpi"><div class="label">' + k[0] + '</div><div class="value">' + esc(k[1]) + '</div></div>'; }).join('') + '</div>' +
-      '<div class="ff-card mb-16">' +
-        '<div class="ff-row" style="justify-content:space-between"><div class="ff-h3" style="margin:0">Creative Pipeline — 7 Connected Stages</div><span class="ff-small ff-muted">Click any stage to jump in</span></div>' +
-        '<div class="ff-pipeline">' + PIPELINE.map(function (p) {
-          return '<button class="ff-pipe-step" data-pipe-view="' + p.view + '"><strong>' + p.label + '</strong><span>' + p.sub + '</span></button>';
+        '<div class="ff-dashboard-index"><span>ATELIER NOTES</span><b>' + esc(projectLabel) + '</b><small>' + esc(projectNote) + '</small></div>' +
+      '</section>' +
+      '<section class="ff-featured-design" aria-label="Continue working on a design">' +
+        '<div class="ff-featured-art">' +
+          '<span class="ff-art-caption">LATEST FROM THE STUDIO <i>01 / ' + String(designs.length).padStart(2, '0') + '</i></span>' +
+          (featureSvg ? '<div class="ff-featured-illustration">' + featureSvg + '</div>' : '<div class="ff-feature-empty"><span>YOUR NEXT LOOK<br>STARTS HERE</span><button class="ff-text-link" id="dash-empty-start">Create the first design ↗</button></div>') +
+        '</div>' +
+        '<div class="ff-featured-copy">' +
+          '<div class="ff-eyebrow">ON THE WORKTABLE</div>' +
+          (featured ?
+            '<h2>' + esc(featured.name) + '</h2>' +
+            '<p class="ff-featured-description">' + esc(featured.garment_type || featured.category || 'Garment study') + (featured.fabric_name ? ' · ' + esc(featured.fabric_name) : '') + '</p>' +
+            '<div class="ff-featured-meta">' + (FF.ui.statusBadge ? FF.ui.statusBadge(featured.status) : '') + '<span>' + esc(featured.season || 'Unassigned season') + '</span></div>' +
+            (palette.length ? '<div class="ff-featured-palette" aria-label="Design color palette">' + palette.slice(0, 5).map(function (h) {
+              return '<span class="ff-swatch" style="background:' + esc(h) + '" title="' + esc(h) + '"></span>';
+            }).join('') + '</div>' : '') +
+            '<div class="ff-featured-actions">' +
+              '<button class="ff-btn primary" data-dash-act="vector" data-id="' + featured.id + '">Edit 2D flat</button>' +
+              '<button class="ff-btn ghost" data-dash-act="p3d" data-id="' + featured.id + '">Pattern &amp; 3D</button>' +
+              '<button class="ff-text-link" data-dash-act="tech" data-id="' + featured.id + '">Open tech pack ↗</button>' +
+            '</div>' :
+            '<h2>Your studio is ready.</h2><p class="ff-featured-description">Start with a clear brief. Build from a real garment idea, then refine the flat, pattern and production notes.</p>') +
+          '<div class="ff-studio-counts">' +
+            '<span><b>' + esc(c.designs != null ? c.designs : 0) + '</b> designs</span>' +
+            '<span><b>' + esc(c.collections != null ? c.collections : 0) + '</b> collections</span>' +
+            '<span><b>' + esc(c.fabrics != null ? c.fabrics : 0) + '</b> fabric references</span>' +
+          '</div>' +
+        '</div>' +
+      '</section>' +
+      '<section class="ff-workflow" aria-label="Design workflow">' +
+        '<div class="ff-section-heading"><div><div class="ff-eyebrow">A PRACTICAL WORKFLOW</div><h2>From idea to line sheet</h2></div><span>Choose a step to continue</span></div>' +
+        '<div class="ff-workflow-steps">' + PIPELINE.map(function (p, i) {
+          return '<button class="ff-workflow-step" data-pipe-view="' + p.view + '"><span class="ff-workflow-number">' + String(i + 1).padStart(2, '0') + '</span><span>' + p.label.replace(/^\d+\s*[·.]\s*/, '') + '</span><b aria-hidden="true">↗</b></button>';
         }).join('') + '</div>' +
-        (d.palette_spotlight && d.palette_spotlight.length ?
-          '<div class="ff-row" style="margin-top:6px"><span class="ff-small ff-muted">Palette spotlight (click to send to generator):</span><div class="ff-swatches">' +
-            d.palette_spotlight.map(function (h) { return '<button class="ff-swatch" style="background:' + esc(h) + ';cursor:pointer;width:28px;height:28px" data-pal-hex="' + esc(h) + '" title="' + esc(h) + ' — use in generator"></button>'; }).join('') +
-          '</div></div>' : '') +
-      '</div>' +
-      '<div class="ff-split mb-16">' +
-        '<div class="ff-card">' +
-          '<div class="ff-h3">Design Status Breakdown</div>' +
-          '<div class="ff-row" style="gap:6px">' + ((d.by_status || []).map(function (s) {
-            return '<span class="ff-badge accent">' + esc(s.status || s.label || '') + ': ' + esc(s.count) + '</span>';
-          }).join('') || '<span class="ff-muted ff-small">No status counts yet</span>') + '</div>' +
-          '<div class="ff-h3 mt-12">Category Mix</div>' +
-          '<div class="ff-toolbar" style="gap:6px">' + byCat.slice(0, 14).map(function (b) {
-            return '<span class="ff-badge">' + esc(b.category) + ' · ' + esc(b.count) + '</span>';
-          }).join('') + '</div>' +
-          '<p class="ff-muted ff-small mt-12" style="margin-bottom:0">Educational parameter note: flats are editable technical vector drawings; patterns &amp; BOM are planning templates (verify with toile &amp; supplier specs); 3D is a parametric mesh preview, not physics simulation.</p>' +
+      '</section>' +
+      '<section class="ff-recent-section">' +
+        '<div class="ff-section-heading"><div><div class="ff-eyebrow">THE CURRENT LINEUP</div><h2>Recent designs</h2></div><button class="ff-text-link" id="dash-all-designs">View all designs ↗</button></div>' +
+        '<div class="ff-look-grid" id="dash-designs-grid">' + (designs.length ? designs.slice(0, 3).map(function (design) {
+          var art = design.illustrations && design.illustrations.front || '';
+          return '<article class="ff-look-card">' +
+            '<button class="ff-look-art" data-dash-act="vector" data-id="' + design.id + '" aria-label="Open ' + esc(design.name) + ' in Vector Studio">' +
+              (art || '<span>FLAT NOT AVAILABLE</span>') +
+            '</button>' +
+            '<div class="ff-look-copy"><div class="ff-look-label">' + esc(design.category || 'DESIGN') + '<span>' + esc(design.season || '') + '</span></div>' +
+              '<h3>' + esc(design.name) + '</h3><div class="ff-look-meta">' + esc(design.fabric_name || design.garment_type || 'Fabric not assigned') + '</div>' +
+              '<button class="ff-text-link" data-dash-act="vector" data-id="' + design.id + '">Open 2D flat ↗</button></div>' +
+          '</article>';
+        }).join('') : '<div class="ff-empty ff-look-empty"><b>No designs in the studio yet</b><span>Your first concept will appear here, with its actual technical flat.</span><button class="ff-btn primary" id="dash-empty-start-secondary">Start a concept</button></div>') + '</div>' +
+      '</section>' +
+      '<section class="ff-bottom-grid">' +
+        '<div class="ff-collection-section">' +
+          '<div class="ff-section-heading"><div><div class="ff-eyebrow">EDITED IN SEASONS</div><h2>Collections</h2></div><button class="ff-text-link" id="dash-open-collections">Browse ↗</button></div>' +
+          (cols.length ? '<div class="ff-collection-list">' + cols.slice(0, 4).map(function (col) {
+            var cover = (col.preview_svgs || []).filter(Boolean)[0] || '';
+            return '<button class="ff-collection-row" data-col-open="' + col.id + '">' +
+              '<span class="ff-collection-thumb">' + cover + '</span><span class="ff-collection-name"><b>' + esc(col.name) + '</b><small>' + esc(col.aesthetic || col.theme || col.season || 'Collection') + '</small></span>' +
+              '<span class="ff-collection-count">' + esc(col.design_count || 0) + ' looks</span><span class="ff-collection-arrow" aria-hidden="true">↗</span>' +
+            '</button>';
+          }).join('') + '</div>' : '<div class="ff-empty">Collections you create will be gathered here.</div>') +
         '</div>' +
-        '<div class="ff-card">' +
-          '<div class="ff-row" style="justify-content:space-between"><div class="ff-h3" style="margin:0">Recent Moodboards</div><button class="ff-btn ghost sm" id="dash-new-mb">+ Auto-Compose</button></div>' +
-          (mbs.length ? mbs.slice(0, 4).map(function (m) {
-            return '<div class="ff-list-item mt-8"><div class="ff-row" style="justify-content:space-between"><strong class="ff-small">' + esc(m.name) + '</strong><button class="ff-btn ghost sm" data-mb-open="' + m.id + '">Open Board</button></div>' +
-              '<div class="ff-muted ff-small">' + esc(m.aesthetic || m.theme || '') + ' · ' + (m.item_count != null ? m.item_count : (m.items || []).length) + ' items</div></div>';
-          }).join('') : '<div class="ff-empty mt-8" style="padding:14px;font-size:12px">No moodboards yet — compose one from your active aesthetic.</div>') +
+        '<div class="ff-moodboard-section">' +
+          '<div class="ff-section-heading"><div><div class="ff-eyebrow">REFERENCE &amp; DIRECTION</div><h2>Moodboard</h2></div>' +
+            '<button class="ff-text-link" id="dash-go-mb">Open studio ↗</button></div>' +
+          (mbs.length ? mbs.slice(0, 1).map(function (m) {
+            return '<div class="ff-moodboard-note"><span class="ff-moodboard-mark">M</span><div><b>' + esc(m.name) + '</b><small>' + esc(m.aesthetic || m.theme || 'Visual direction') + ' · ' + (m.item_count != null ? m.item_count : (m.items || []).length) + ' references</small></div><button class="ff-icon-link" data-mb-open="' + m.id + '" aria-label="Open ' + esc(m.name) + '">↗</button></div>';
+          }).join('') : '<p class="ff-muted">Collect references, color and material direction for the next design.</p>') +
+          '<button class="ff-btn ghost ff-compose-button" id="dash-new-mb">Compose a moodboard</button>' +
+          (d.palette_spotlight && d.palette_spotlight.length ?
+            '<div class="ff-palette-note"><span>Palette notes</span><div class="ff-palette-buttons">' +
+              d.palette_spotlight.slice(0, 5).map(function (h) {
+                return '<button class="ff-swatch" style="background:' + esc(h) + '" data-pal-hex="' + esc(h) + '" title="' + esc(h) + ' — use in generator" aria-label="Use ' + esc(h) + ' in generator"></button>';
+              }).join('') +
+            '</div></div>' : '') +
         '</div>' +
-      '</div>' +
-      '<div class="ff-row mb-8" style="justify-content:space-between"><h3 class="ff-h2" style="margin:0">Recent Designs</h3><button class="ff-btn ghost sm" id="dash-all-designs">View all in Collections →</button></div>' +
-      '<div class="ff-grid mb-16" id="dash-designs-grid">' + (designs.length ? designs.map(designCardHtml).join('') : '<div class="ff-empty">No designs yet — start with AI Fashion Studio.</div>') + '</div>' +
-      '<h3 class="ff-h2">Collections</h3>' +
-      '<div class="ff-grid">' + (cols.map(function (col) {
-        var prev = (col.preview_svgs || []).slice(0, 4);
-        while (prev.length < 4) prev.push('');
-        return '<div class="ff-card">' +
-          '<div class="ff-row" style="justify-content:space-between"><strong>' + esc(col.name) + '</strong><span class="ff-badge info">' + esc(col.design_count || 0) + ' looks</span></div>' +
-          '<div class="ff-muted ff-small">' + esc(col.aesthetic || col.theme || col.season || '') + '</div>' +
-          '<div class="ff-mini-previews">' + prev.map(function (s) { return '<div>' + (s || '') + '</div>'; }).join('') + '</div>' +
-          '<div class="ff-swatches mb-8">' + (col.palette || []).slice(0, 5).map(function (h) { return '<span class="ff-swatch" style="background:' + esc(h) + ';width:16px;height:16px"></span>'; }).join('') + '</div>' +
-          '<button class="ff-btn ghost sm" data-col-open="' + col.id + '">Open in Collections</button>' +
-        '</div>';
-      }).join('')) + '</div>';
+      '</section>';
 
     root.querySelector('#dash-go-gen').onclick = function () { FF.state.setView('generator'); };
-    root.querySelector('#dash-go-vec').onclick = function () { FF.state.setView('vector'); };
-    root.querySelector('#dash-go-p3d').onclick = function () { FF.state.setView('pattern3d'); };
-    root.querySelector('#dash-go-mb').onclick = function () { FF.state.setView('moodboard'); };
-    root.querySelector('#dash-go-tech').onclick = function () { FF.state.setView('techpack'); };
+    root.querySelector('#dash-go-projects').onclick = function () { FF.state.setView('projects'); };
+    root.querySelector('#dash-open-collections').onclick = function () { FF.state.setView('collections'); };
+    var emptyStart = root.querySelector('#dash-empty-start') || root.querySelector('#dash-empty-start-secondary');
+    if (emptyStart) emptyStart.onclick = function () { FF.state.setView('generator'); };
     root.querySelector('#dash-all-designs').onclick = function () { FF.state.setView('collections'); };
     root.querySelectorAll('[data-pipe-view]').forEach(function (b) {
       b.onclick = function () { FF.state.setView(b.getAttribute('data-pipe-view')); };
@@ -526,8 +564,7 @@
         FF.state.emit('moodboard:select', id);
       };
     });
-    var newMb = root.querySelector('#dash-new-mb');
-    if (newMb) newMb.onclick = function () {
+    root.querySelector('#dash-new-mb').onclick = function () {
       FF.api.post('/moodboards/auto-compose', { moodboard_name: 'Atelier Mood ' + new Date().toLocaleDateString(), aesthetic: 'Modern Atelier', save: true }).then(function (b) {
         FF.state.set('activeMoodboardId', b.id);
         FF.state.setView('moodboard');
@@ -536,6 +573,14 @@
     };
     root.querySelectorAll('[data-col-open]').forEach(function (b) {
       b.onclick = function () { FF.state.setView('collections'); };
+    });
+    root.querySelectorAll('[data-mb-open]').forEach(function (b) {
+      b.onclick = function () {
+        var id = Number(b.getAttribute('data-mb-open'));
+        FF.state.set('activeMoodboardId', id);
+        FF.state.setView('moodboard');
+        FF.state.emit('moodboard:select', id);
+      };
     });
     bindDesignCardButtons(root, designs);
   }
@@ -804,7 +849,6 @@
   /* ---------------- Bootstrap ---------------- */
 
   function initShell() {
-    injectShellCss();
     FF.state.set('view', 'dashboard');
     bindTopbar();
     loadProjects();

@@ -14,6 +14,7 @@ FashionForge AI is a fashion design and atelier studio built with **FastAPI + va
 - **Pattern & Vector Studio** — seam allowances, pattern pieces, custom SVG vector documents rendered to illustrations.
 - **Collections & Moodboards** — seasonal capsules, moodboards, palette extraction, and curated 19-fabric library.
 - **Tech Packs** — structured bill of materials, measurements, construction notes, and cost estimates, auto-generated or edited.
+- **Sell & Launch** — channel-specific listing drafts tied to saved designs, retail prices, accurate product descriptions, JSON export, and a real published URL field. Publishing directly to Etsy, Shopify, or Instagram is not simulated; use the seller account and record the resulting URL.
 - **Image Reference Analysis & Uploads** — PNG/JPEG/WebP magic-byte validation (SVG uploads disabled for XSS safety); asset bytes stored in the database so they persist on serverless infrastructure.
 - **Studio Assistant** — built-in deterministic design assistant, with optional LLM callback integration.
 
@@ -51,6 +52,7 @@ To keep production credentials strictly **least-privilege** and reachable from V
 2. A single `SECURITY DEFINER` function `public.fashionforge_sql(q text, secret text)` executes SQL only when `secret` matches a value stored in **Supabase Vault** (`vault.decrypted_secrets`, never exposed via SQL/API).
 3. The function rejects multi-statement queries and dangerous DDL/admin operations, and only `anon` receives `EXECUTE` (revoked from `PUBLIC` and `authenticated`).
 4. Uploaded image bytes are persisted in the `assets.file_data` `BYTEA` column, so serverless instances do not lose uploads on ephemeral filesystem resets.
+5. When deploying a Supabase-backed version that predates the marketplace workspace, apply `migrations/0002_marketplace_listings.sql` in the Supabase SQL editor before opening Sell & Launch. It creates only the listing-draft table and keeps direct browser access revoked.
 
 ## Cloud environment variables (set in Vercel, never commit `.env`)
 

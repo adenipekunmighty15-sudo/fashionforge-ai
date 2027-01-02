@@ -86,6 +86,21 @@ CREATE TABLE IF NOT EXISTS techpacks (
     updated_at TEXT NOT NULL
 );
 
+CREATE TABLE IF NOT EXISTS marketplace_listings (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    design_id INTEGER NOT NULL,
+    channel TEXT NOT NULL,
+    title TEXT NOT NULL,
+    description TEXT NOT NULL DEFAULT '',
+    price REAL NOT NULL,
+    currency TEXT NOT NULL DEFAULT 'USD',
+    status TEXT NOT NULL DEFAULT 'draft',
+    listing_url TEXT NOT NULL DEFAULT '',
+    created_at TEXT NOT NULL,
+    updated_at TEXT NOT NULL,
+    UNIQUE(design_id, channel)
+);
+
 CREATE TABLE IF NOT EXISTS moodboards (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     name TEXT NOT NULL,
@@ -937,6 +952,7 @@ class Store:
                 data = b""
             if data:
                 return data, a
+
         fpath, meta = self.asset_file_path(aid)
         return fpath.read_bytes(), meta
 
@@ -946,6 +962,65 @@ class Store:
         if self.uploads_dir.resolve() not in fpath.parents or not fpath.exists():
             raise FileNotFoundError(f"Stored asset file for {aid} is missing")
         return fpath, a
+
+    # ------------------------------------------------------------------
+    # Marketplace listings
+    # ------------------------------------------------------------------
+    def list_marketplace_listings(self) -> list[dict[str, Any]]:
+        rows = self._fetchall(
+            """SELECT l.*, d.name AS design_name, d.category, d.garment_type,
+                      d.fabric_name, d.season, d.illustrations_json, d.color_palette_json
+               FROM marketplace_listings l
+               JOIN designs d ON d.id=l.design_id
+               ORDER BY l.updated_at DESC, l.id DESC"""
+        )
+        return [{
+            "id": row["id"],
+            "design_id": row["design_id"],
+            "design_name": row["design_name"],
+            "category": row["category"],
+            "garment_type": row["garment_type"],
+            "fabric_name": row["fabric_name"],
+            "season": row["season"],
+            "illustrations": _loads(row["illustrations_json"], {}),
+            "color_palette": _loads(row["color_palette_json"], []),
+            "channel": row["channel"],
+            "title": row["title"],
+            "description": row["description"],
+            "price": row["price"],
+            "currency": row["currency"],
+            "status": row["status"],
+            "listing_url": row["listing_url"],
+            "created_at": row["created_at"],
+            "updated_at": row["updated_at"],
+        } for row in rows]
+
+    def save_marketplace_listing(self, data: dict[str, Any]) -> dict[str, Any]:
+        now = now_iso()
+        self.get_design(data["design_id"])
+        with self._lock:
+            self.conn.execute(
+                """INSERT INTO marketplace_listings
+                   (design_id,channel,title,description,price,currency,status,listing_url,created_at,updated_at)
+                   VALUES(?,?,?,?,?,?,?,?,?,?)
+                   ON CONFLICT(design_id,channel) DO UPDATE SET
+                     title=excluded.title,description=excluded.description,price=excluded.price,
+                     currency=excluded.currency,status=excluded.status,listing_url=excluded.listing_url,
+                     updated_at=excluded.updated_at""",
+                (data["design_id"], data["channel"], data["title"], data["description"],
+                 data["price"], data["currency"], data["status"], data["listing_url"], now, now),
+            )
+            self.conn.commit()
+        for listing in self.list_marketplace_listings():
+            if listing["design_id"] == data["design_id"] and listing["channel"] == data["channel"]:
+                return listing
+        raise RuntimeError("Saved marketplace listing could not be reloaded")
+
+    def delete_marketplace_listing(self, listing_id: int) -> bool:
+        with self._lock:
+            cursor = self.conn.execute("DELETE FROM marketplace_listings WHERE id=?", (listing_id,))
+            self.conn.commit()
+            return cursor.rowcount > 0
 
     # ------------------------------------------------------------------
     # Assistant messages

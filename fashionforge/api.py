@@ -24,6 +24,7 @@ from collections import Counter
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
+from urllib.parse import urlparse
 
 from fastapi import Body, FastAPI, File, Query, Request, UploadFile
 from fastapi.exceptions import RequestValidationError
@@ -1147,6 +1148,67 @@ def create_app(
     def delete_collection(cid: int) -> dict[str, Any]:
         store.delete_collection(cid)
         return {"deleted": cid}
+
+    # ------------------------------------------------------------------
+    # Marketplace listing drafts (local listing workflow; no fake channel sync)
+    # ------------------------------------------------------------------
+    @app.get("/api/marketplace/listings")
+    def list_marketplace_listings() -> list[dict[str, Any]]:
+        return store.list_marketplace_listings()
+
+    @app.post("/api/marketplace/listings", status_code=201)
+    def save_marketplace_listing(body: dict[str, Any] = Body(default_factory=dict)) -> dict[str, Any]:
+        if not isinstance(body, dict):
+            raise ValueError("Request body must be a JSON object")
+        design_id = _int_or_400(body.get("design_id"), "design_id")
+        if design_id < 1:
+            raise ValueError("design_id must be a positive integer")
+        channel = str(body.get("channel") or "").strip().lower()
+        if channel not in {"etsy", "shopify", "instagram", "direct"}:
+            raise ValueError("channel must be etsy, shopify, instagram or direct")
+        title = clean_str(body.get("title"), 120, "")
+        if not title:
+            raise ValueError("Listing title is required (1..120 characters)")
+        description = clean_str(body.get("description"), 2500, "")
+        if isinstance(body.get("price"), bool):
+            raise ValueError("price must be a positive number")
+        try:
+            price = float(body.get("price"))
+        except (TypeError, ValueError):
+            raise ValueError("price must be a positive number")
+        if not math.isfinite(price) or price <= 0 or price > 1_000_000:
+            raise ValueError("price must be greater than zero and no more than 1,000,000")
+        currency = str(body.get("currency") or "USD").strip().upper()
+        if not re.fullmatch(r"[A-Z]{3}", currency):
+            raise ValueError("currency must be a three-letter currency code")
+        status = str(body.get("status") or "draft").strip().lower()
+        if status not in {"draft", "ready", "published"}:
+            raise ValueError("status must be draft, ready or published")
+        listing_url = str(body.get("listing_url") or "").strip()
+        if len(listing_url) > 2048:
+            raise ValueError("listing_url exceeds 2048 characters")
+        if listing_url:
+            parsed_url = urlparse(listing_url)
+            if parsed_url.scheme != "https" or not parsed_url.netloc or parsed_url.username or parsed_url.password:
+                raise ValueError("listing_url must be a valid HTTPS marketplace URL")
+        if status == "published" and not listing_url:
+            raise ValueError("A real marketplace URL is required before marking a listing published")
+        return store.save_marketplace_listing({
+            "design_id": design_id,
+            "channel": channel,
+            "title": title,
+            "description": description,
+            "price": price,
+            "currency": currency,
+            "status": status,
+            "listing_url": listing_url,
+        })
+
+    @app.delete("/api/marketplace/listings/{listing_id}")
+    def delete_marketplace_listing(listing_id: int) -> dict[str, Any]:
+        if not store.delete_marketplace_listing(listing_id):
+            raise KeyError(f"Marketplace listing {listing_id} not found")
+        return {"deleted": listing_id}
 
     # ------------------------------------------------------------------
     # Designs — specific subpaths BEFORE /api/designs/{did}

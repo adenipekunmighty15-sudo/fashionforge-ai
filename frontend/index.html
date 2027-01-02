@@ -4,13 +4,14 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>FashionForge AI — Atelier Design Studio</title>
-  <meta name="description" content="FashionForge AI — AI fashion concepts, 2D vector technical flats, 2D patterns, 3D garment visualization, moodboards, fabrics and tech packs." />
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231c2520'/%3E%3Cpath d='M32 10 52 32 32 54 12 32Z' fill='none' stroke='%23c8a15a' stroke-width='4'/%3E%3C/svg%3E" />
-  <link rel="stylesheet" href="static/css/studio.css" />
+  <meta name="theme-color" content="#0d1740" />
+  <meta name="description" content="FashionForge AI — shape a garment from concept and moodboard to technical design, sample and sales." />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230d1740'/%3E%3Cpath d='M32 10 52 32 32 54 12 32Z' fill='none' stroke='%23cfff3f' stroke-width='5'/%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="static/css/studio.css?v=5" />
 </head>
 <body>
   <div class="ff-app">
-    <aside class="ff-sidebar" aria-label="Studio navigation">
+    <aside class="ff-sidebar" id="ff-sidebar" aria-label="Studio navigation">
       <div class="ff-brand">
         <div class="ff-brand-mark"><span>◆</span><span>Sentinel Atelier</span></div>
         <h1 class="ff-brand-title">FASHIONFORGE</h1>
@@ -25,6 +26,7 @@
         <button class="ff-nav" data-view="collections" title="Collections & Designs"><span class="ff-nav-ico">▣</span><span class="ff-nav-label">Collections</span></button>
         <button class="ff-nav" data-view="fabrics" title="Fabric Intelligence"><span class="ff-nav-ico">❖</span><span class="ff-nav-label">Fabric Library</span></button>
         <button class="ff-nav" data-view="techpack" title="Technical Docs & Exports"><span class="ff-nav-ico">▥</span><span class="ff-nav-label">Tech Packs</span></button>
+        <button class="ff-nav" data-view="marketplace" title="Sales & Marketplace"><span class="ff-nav-ico">↗</span><span class="ff-nav-label">Sell &amp; Launch</span></button>
         <button class="ff-nav" data-view="projects" title="Projects"><span class="ff-nav-ico">◫</span><span class="ff-nav-label">Projects</span></button>
         <button class="ff-nav" data-view="quality" title="Modules & Quality"><span class="ff-nav-ico">✓</span><span class="ff-nav-label">Modules &amp; Quality</span></button>
       </nav>
@@ -34,9 +36,11 @@
         <button id="ff-new-project" class="ff-btn ghost sm">+ New Project</button>
       </div>
     </aside>
+    <button id="ff-sidebar-backdrop" class="ff-sidebar-backdrop" type="button" aria-label="Close navigation" hidden></button>
 
     <div class="ff-main-col">
       <header class="ff-topbar">
+        <button id="ff-mobile-nav-toggle" class="ff-mobile-nav-toggle" type="button" aria-label="Open navigation" aria-controls="ff-sidebar" aria-expanded="false">☰</button>
         <div class="ff-topbar-title-wrap">
           <h2 id="ff-view-title">Atelier Overview</h2>
           <span id="ff-active-design">No active design selected</span>
@@ -64,6 +68,7 @@
         <section class="ff-workspace" id="ws-collections" data-view="collections"><div id="collections-root"></div></section>
         <section class="ff-workspace" id="ws-fabrics" data-view="fabrics"><div id="fabrics-root"></div></section>
         <section class="ff-workspace" id="ws-techpack" data-view="techpack"><div id="techpack-root"></div></section>
+        <section class="ff-workspace" id="ws-marketplace" data-view="marketplace"><div id="marketplace-root"></div></section>
         <section class="ff-workspace" id="ws-projects" data-view="projects"><div id="projects-root"></div></section>
         <section class="ff-workspace" id="ws-quality" data-view="quality"><div id="quality-root"></div></section>
       </main>
@@ -98,18 +103,19 @@
 
   <div id="ff-toast-root" aria-live="polite"></div>
 
-  <script src="static/js/api.js"></script>
+  <script src="static/js/api.js?v=2"></script>
   <script src="static/js/state.js"></script>
   <script src="static/js/vector-studio.js"></script>
-  <script src="static/js/pattern-studio.js"></script>
+  <script src="static/js/pattern-studio.js?v=2"></script>
   <script src="static/js/three-lite.js"></script>
-  <script src="static/js/studio3d.js"></script>
+  <script src="static/js/studio3d.js?v=2"></script>
   <script src="static/js/moodboard.js"></script>
-  <script src="static/js/generator.js"></script>
+  <script src="static/js/generator.js?v=2"></script>
   <script src="static/js/collections.js"></script>
   <script src="static/js/fabrics.js"></script>
   <script src="static/js/techpack.js"></script>
   <script src="static/js/assistant.js"></script>
-  <script src="static/js/app.js"></script>
+  <script src="static/js/marketplace.js?v=1"></script>
+  <script src="static/js/app.js?v=7"></script>
 </body>
 </html>

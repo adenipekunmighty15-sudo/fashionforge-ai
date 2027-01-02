@@ -212,6 +212,73 @@ def test_collections_crud_assign_and_summary(client: TestClient) -> None:
     assert client.get(f"/api/designs/{d1['id']}").json()["collection_id"] is None
 
 
+def test_marketplace_listing_drafts_are_saved_per_design_and_channel(client: TestClient) -> None:
+    design = client.post("/api/designs", json={
+        "name": "Linen Studio Shirt",
+        "category": "shirts",
+        "garment_type": "Relaxed linen shirt",
+        "fabric_name": "European flax linen",
+    }).json()
+    payload = {
+        "design_id": design["id"],
+        "channel": "etsy",
+        "title": "Relaxed Linen Studio Shirt",
+        "description": "A relaxed shirt in European flax linen.",
+        "price": 145,
+        "currency": "USD",
+        "status": "ready",
+    }
+
+    created = client.post("/api/marketplace/listings", json=payload)
+    assert created.status_code == 201
+    assert created.json()["design_name"] == "Linen Studio Shirt"
+    assert created.json()["status"] == "ready"
+    assert client.get("/api/marketplace/listings").json()[0]["id"] == created.json()["id"]
+
+    updated = client.post("/api/marketplace/listings", json={**payload, "price": 160})
+    assert updated.status_code == 201
+    assert updated.json()["id"] == created.json()["id"]
+    assert updated.json()["price"] == 160
+    assert len(client.get("/api/marketplace/listings").json()) == 1
+
+    published_without_url = client.post("/api/marketplace/listings", json={**payload, "status": "published"})
+    assert published_without_url.status_code == 400
+    published_with_url = client.post("/api/marketplace/listings", json={
+        **payload,
+        "status": "published",
+        "listing_url": "https://www.etsy.com/listing/12345",
+    })
+    assert published_with_url.status_code == 201
+    assert published_with_url.json()["listing_url"] == "https://www.etsy.com/listing/12345"
+
+    assert client.delete(f"/api/marketplace/listings/{created.json()['id']}").json() == {
+        "deleted": created.json()["id"],
+    }
+    assert client.get("/api/marketplace/listings").json() == []
+
+
+@pytest.mark.parametrize("overrides", [
+    {"channel": "unknown"},
+    {"price": 0},
+    {"price": "NaN"},
+    {"currency": "US"},
+    {"listing_url": "javascript:alert(1)"},
+    {"design_id": 999999},
+])
+def test_marketplace_listing_rejects_invalid_data(client: TestClient, overrides: dict) -> None:
+    design = client.post("/api/designs", json={"name": "Valid Design"}).json()
+    payload = {
+        "design_id": design["id"],
+        "channel": "shopify",
+        "title": "Valid listing",
+        "price": 99,
+        "currency": "USD",
+        "status": "draft",
+    }
+    response = client.post("/api/marketplace/listings", json={**payload, **overrides})
+    assert response.status_code == (404 if overrides.get("design_id") == 999999 else 400)
+
+
 # ---------------------------------------------------------------------------
 # Designs CRUD, duplicate, compare, from-concept
 # ---------------------------------------------------------------------------
